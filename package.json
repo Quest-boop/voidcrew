@@ -1,0 +1,13 @@
+{
+  "name": "voidcrew-royale",
+  "version": "1.0.0",
+  "private": true,
+  "description": "VOIDCREW ROYALE — top-down pixel-art battle royale (HTML5, CrazyGames SDK v3, Cloudflare-ready)",
+  "scripts": {
+    "dev": "npx --yes serve public -l 8080",
+    "build": "node build.js",
+    "deploy": "npx --yes wrangler deploy",
+    "deploy:pages": "npx --yes wrangler pages deploy public --project-name voidcrew-royale",
+    "deploy:party": "cd server && npx --yes wrangler deploy"
+  }
+}

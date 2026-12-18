@@ -1,0 +1,11 @@
+{
+  // VOIDCREW ROYALE party server (Cloudflare Worker + Durable Object)
+  // Deploy:  cd server && npx wrangler deploy
+  "name": "voidcrew-party",
+  "main": "party-worker.js",
+  "compatibility_date": "2026-12-01",
+  "durable_objects": {
+    "bindings": [{ "name": "PARTY", "class_name": "PartyRoom" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["PartyRoom"] }]
+}

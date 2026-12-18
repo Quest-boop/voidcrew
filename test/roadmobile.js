@@ -1,0 +1,23 @@
+const { chromium } = require('/opt/npm-tools/node_modules/playwright');
+(async () => {
+  const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome' });
+  const m = await b.newPage({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true });
+  const errs = []; m.on('pageerror', e => errs.push(e.message + ' ' + (e.stack || '').split('\n').slice(1, 3).join(' | ')));
+  await m.route(/sdk\.crazygames|fonts\.g|menu-bg|peerjs|jsdelivr/, r => r.abort());
+  await m.goto('http://localhost:8766/', { waitUntil: 'load' }); await m.waitForTimeout(1500);
+  const S = n => m.screenshot({ path: `/home/claude/vis/road/p_${n}.png` });
+  await m.tap('[data-act=play]'); await m.waitForTimeout(400); await S('0modes'); await m.tap('[data-g=road]'); await m.waitForTimeout(300); await S('1picker'); await m.tap('[data-act=start]'); await m.waitForTimeout(5200);
+  await S('2cut'); await m.tap('#game', { position: { x: 420, y: 200 } }).catch(() => m.mouse.click(420, 200)); await m.waitForTimeout(800);
+  console.log('stage after tap:', await m.evaluate(() => Game.match.rs.stage));
+  await m.waitForTimeout(1000); await S('3repair');
+  await m.evaluate(() => { const M = Game.match; window.M = M; Input.usingTouch = true; M.truck.wheels = [1, 1, 1, 1]; }); await m.waitForTimeout(3500);
+  await m.evaluate(() => { M.roadSeat(M.player, 'drive'); Input.move.x = 1; Input.move.y = 0; }); await m.waitForTimeout(3500); await S('4drive');
+  console.log('truck speed', await m.evaluate(() => Math.round(M.truck.vf)), 'x', await m.evaluate(() => Math.round(M.truck.x)), 'PS', await m.evaluate(() => Game.PS));
+  await m.evaluate(() => { Input.move.y = -0.8; Input.move.x = 0.6; }); await m.waitForTimeout(800); console.log('steer ang', await m.evaluate(() => M.truck.a.toFixed(2)));
+  await m.evaluate(() => { Input.move.x = 0; Input.move.y = 0; }); await m.tap('[data-tb=brake]'); await m.waitForTimeout(300);
+  await m.tap('[data-tb=map]'); await m.waitForTimeout(500); await S('5map'); await m.tap('[data-tb=map]');
+  await m.evaluate(() => { const T = M.truck; T.vx = T.vy = 0; M.roadUnseat(M.player); M.roadSeat(M.player, 'b0'); }); await m.waitForTimeout(600); await S('6back');
+  await m.tap('[data-tb=craft]'); await m.waitForTimeout(600); await S('7workshop');
+  console.log('workshop open:', await m.evaluate(() => !!Game.wsOpen));
+  console.log(errs.slice(0, 6).join('\n') || 'NO ERRORS'); await b.close();
+})();

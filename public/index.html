@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>VOIDCREW ROYALE</title>
+<meta name="claude:search" content="VOIDCREW ROYALE is a pixel-art top-down 2D battle royale on an alien island. Jump out of a dropship, loot guns with rarities and attachments, survive the closing Void storm, and be the last crew standing in solos, duos, trios or quads against bots. Space-themed item shop with skins, ranks, revives and reboot stations, similar to Fortnite in a twin-stick shooter style.">
+<meta name="description" content="VOIDCREW ROYALE — drop onto an alien island, loot, fight and be the last crew standing.">
+<meta name="theme-color" content="#05040f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=VT323&display=swap" rel="stylesheet">
+<!-- CrazyGames HTML5 SDK v3 (the game runs normally if it is missing or disabled) -->
+<script src="https://sdk.crazygames.com/crazygames-sdk-v3.js"></script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="inmenu">
+<canvas id="game"></canvas>
+<video id="bgvid" autoplay muted loop playsinline preload="auto" poster=""><source src="media/menu-bg.mp4" type="video/mp4"></video>
+<canvas id="ui"></canvas>
+<div id="hurt"></div><div id="fade"></div>
+
+<div id="loading"><div class="ld-logo">VOIDCREW<small>ROYALE</small></div><div class="ld-bar"><i></i></div></div>
+<div id="gen" class="hidden"><div class="ld-logo sm">GENERATING ISLAND…</div><div class="ld-bar"><i></i></div></div>
+
+<!-- main menu: sidebar over gameplay video -->
+<div id="menu" class="hidden">
+  <aside id="side">
+    <div class="logo"><span class="l1">VOID</span><span class="l2">CREW</span><span class="l3">ROYALE</span></div>
+    <div id="onlinecount">Connecting…</div>
+    <nav>
+      <button class="sb play" data-act="play"><span>▶</span>PLAY</button>
+      <button class="sb" data-act="shop"><span>✦</span>ITEM SHOP</button>
+      <button class="sb" data-act="locker"><span>◈</span>LOCKER</button>
+      <button class="sb" data-act="career"><span>▲</span>CAREER</button>
+      <button class="sb" data-act="settings"><span>⚙</span>SETTINGS</button>
+    </nav>
+    <div id="party"></div>
+  </aside>
+  <div id="topbar">
+    <div class="tb-lvl">LVL <b id="lvl">1</b><span class="xp"><i id="xpbar"></i></span></div>
+    <div class="tb-rank" id="rankmini">Bronze I</div>
+    <div class="tb-sh">✦ <b id="shards">0</b></div>
+  </div>
+  <div id="stage"><canvas id="preview" width="48" height="44"></canvas><div class="plat"></div></div>
+</div>
+
+<!-- in-match HUD -->
+<div id="hud" class="hidden">
+  <div id="hud-tl"><div id="hudmode"></div><div id="team"></div><div id="cmdhint" class="hidden">T · SQUAD ORDERS</div><div id="objs" class="hidden"></div></div>
+  <div id="cmds" class="hidden"><div class="ct">SQUAD ORDERS</div><div id="cmdlist"></div><div class="ch">Press a number · T to close</div></div>
+  <div id="hud-tr">
+    <canvas id="minimap" width="150" height="150"></canvas>
+    <div class="row"><span>👤 <b id="alive">0</b></span><span>⌖ <b id="kills">0</b></span></div>
+    <div id="storm"></div>
+    <div id="nightinfo" class="hidden"></div>
+    <div id="feed"></div>
+  </div>
+  <div id="hud-bc">
+    <div id="heldname"></div>
+    <div class="bars"><div class="b sh"><i id="shf"></i><span id="shv"></span></div><div class="b hp"><i id="hpf"></i><span id="hpv"></span></div></div>
+    <div id="hotbar"></div>
+  </div>
+</div>
+<div id="banner"></div><div id="invcard" class="hidden"></div><div id="prompt"></div><div id="toast"></div>
+<div id="facres" class="hidden fxui"></div><div id="facbuild" class="hidden fxui"></div><div id="facinv" class="hidden fxui"></div>
+<button id="heistvote" class="hidden">▶ VOTE NEXT</button>
+<div id="roadcalls" class="hidden"><button data-act="rcall" data-v="1">◀ LEFT</button><button data-act="rcall" data-v="2">▲ STRAIGHT</button><button data-act="rcall" data-v="3">RIGHT ▶</button><button data-act="rcall" data-v="4">■ STOP</button><button data-act="rcall" data-v="5">↻ TURN</button></div>
+<div id="bigmap" class="hidden"><canvas id="bigmapc"></canvas><div class="hint">M / tap to close</div></div>
+
+<div id="touch" class="hidden">
+  <div id="stickL" class="stick"><i></i></div><div id="stickR" class="stick aimst"><i></i></div>
+  <div class="tbtns">
+    <button data-tb="jump" class="tb big"><b>⬇</b><span>JUMP</span></button>
+    <button data-tb="use" class="tb"><b>✋</b><span>USE</span></button><button data-tb="ads" class="tb"><b>◎</b><span>AIM</span></button>
+    <button data-tb="reload" class="tb"><b>⟳</b><span>RELOAD</span></button><button data-tb="heal" class="tb"><b>✚</b><span>HEAL</span></button>
+    <button data-tb="nade" class="tb"><b>●</b><span>NADE</span></button><button data-tb="dash" class="tb ds"><b>»</b><span>DASH</span></button>
+    <button data-tb="squad" class="tb sq"><b>⚑</b><span>SQUAD</span></button>
+    <button data-tb="light" class="tb lt"><b>☀</b><span>LIGHT</span></button>
+    <button data-tb="brake" class="tb rd dr"><b>■</b><span>BRAKE</span></button>
+    <button data-tb="craft" class="tb rd bk"><b>⚒</b><span>CRAFT</span></button>
+    <button data-tb="fbuild" class="tb fb"><b>⚒</b><span>BUILD</span></button><button data-tb="fplace" class="tb fp"><b>✔</b><span>PLACE</span></button>
+    <button data-tb="map" class="tb rd mp"><b>▦</b><span>MAP</span></button>
+  </div>
+  <button data-tb="pause" class="tb tpause">II</button>
+</div>
+
+<div id="modal" class="hidden"><div class="mbox"></div></div>
+<div id="results" class="hidden"><div class="rbox"></div></div>
+<div id="pause" class="hidden"><div class="box">
+  <div class="mt">PAUSED</div>
+  <button class="btn" data-act="resume">RESUME</button>
+  <button class="btn alt" id="psnd" data-act="sound">SOUND: ON</button>
+  <button class="btn" data-act="map">MAP</button>
+  <button class="btn alt" data-act="psettings">⚙ SETTINGS</button>
+  <div class="zrow"><button class="btn" data-act="zoomout">ZOOM −</button><button class="btn" data-act="zoomin">ZOOM +</button></div>
+  <button class="btn danger" data-act="quit">LEAVE MATCH</button>
+  <div class="keys">WASD move · Mouse aim · Click fire/use · Right-click aim · Shift sprint · E interact · R reload · 1-5 / Q switch · H heal · G grenade · M map</div>
+</div></div>
+
+<script src="js/core.js"></script>
+<script src="js/art.js"></script>
+<script src="js/data.js"></script>
+<script src="js/art2.js"></script>
+<script src="js/island.js"></script>
+<script src="js/paint.js"></script>
+<script src="js/royale.js"></script>
+<script src="js/bots.js"></script>
+<script src="js/render.js"></script>
+<script src="js/party.js"></script>
+<script src="js/menu.js"></script>
+<script src="js/night.js"></script>
+<script src="js/sector.js"></script>
+<script src="js/roadworld.js"></script>
+<script src="js/roadtruck.js"></script>
+<script src="js/roadmobs.js"></script>
+<script src="js/roadart.js"></script>
+<script src="js/road.js"></script>
+<script src="js/roadfix.js"></script>
+<script src="js/heistworld.js"></script>
+<script src="js/heistboss.js"></script>
+<script src="js/heistspace.js"></script>
+<script src="js/heistart.js"></script>
+<script src="js/heist.js"></script>
+<script src="js/mobart.js"></script>
+<script src="js/facworld.js"></script>
+<script src="js/fac.js"></script>
+<script src="js/facai.js"></script>
+<script src="js/facart.js"></script>
+<script src="js/facui.js"></script>
+<script src="js/net.js"></script>
+<script src="js/custom.js"></script>
+</body>
+</html>

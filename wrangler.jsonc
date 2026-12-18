@@ -1,0 +1,8 @@
+{
+  // Cloudflare config for the GAME website (static files in ./public). Deploy with:  npx wrangler deploy
+  // The PARTY SERVER is a separate Worker in ./server (deploy it later, when you turn on online parties).
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "voidcrew-royale",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./public" }
+}
